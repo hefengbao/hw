@@ -13,6 +13,27 @@
 
 - [如何通过 PHP-FPM 配置 Nginx 与 PHP 协同工作](https://hefengbao.github.io/blog/20241206-how-to-configure-nginx-to-work-with-php-via-php-fpm)
 
+
+## `pm.max_children`
+
+`pm.max_children` 的配置位于 PHP-FPM 的池配置文件（通常是 `www.conf`）中。具体路径因系统而异，常见位置包括 `/etc/php/{version}/fpm/pool.d/www.conf` 或 `/usr/local/etc/php-fpm.d/www.conf`。
+
+**一个 4核8GB 服务器的 `dynamic` 模式参考配置**：
+
+``` bash
+pm = dynamic
+; 最大进程数，根据内存计算得出
+pm.max_children = 100
+; 启动时创建的进程数，可设为 CPU 核心数
+pm.start_servers = 4
+; 保证空闲进程的最小数量
+pm.min_spare_servers = 2
+; 限制空闲进程的最大数量，避免资源浪费
+pm.max_spare_servers = 8
+; 每个进程处理 500 个请求后自动重启，可防止潜在的内存泄漏累积
+pm.max_requests = 500
+```
+
 ## Q & A
 
 - [ErrorException  : symlink(): Input/output error](https://hefengbao.github.io/blog/20200115-ErrorException-symlink-Input-output-error)

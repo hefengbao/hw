@@ -3,7 +3,7 @@
 ## 优化 composer 加载
 
 ```shell
-composer install --no-dev --prefer-dist --prefer-stable
+composer install --no-dev
 ```
 
 ```
@@ -30,34 +30,94 @@ php artisan route:cache
 php artisan view:cache
 ```
 
+## 部署用户
+
+创建一个新的用户， 如 `deploy`，不使用 root 用户。
+
+``` bash
+sudo useradd -m deploy
+
+sudo passwd deploy
+```
+
 ## 目录权限
 
-Ubuntu 系统安装的 nginx 默认使用 `www-data` 用户组，加入项目目录为 `/var/www/html/laravel`。
+Ubuntu 系统安装的 nginx 默认使用 `www-data` 用户组，假设你的项目路径为 `/var/www/laravel-app`。
 
-```shell
-cd /var/www/html/laravel
+**1. 设置所有权与基础权限**
+
+``` bash
+# 将项目所有者设为部署用户，所属组设为 www-data
+chown -R deploy:www-data /var/www/laravel-app
+
+# 设置基础权限：目录 755，文件 644
+find /var/www/laravel-app -type d -exec chmod 755 {} \;
+find /var/www/laravel-app -type f -exec chmod 644 {} \;
 ```
 
-设置用户、用户组：
+这表示：所有者 (`deploy`) 可读写；组 (`www-data`) 和其他用户只能读和执行（进入目录）。
 
-```shell
-sudo chown -R $USER:www-data .
+**2. 为运行时目录授予组写权限**
+
+仅对 Laravel 需要写入的目录，赋予 `www-data` 组写权限。将权限从 `755` 提升到 `775`，即让组也拥有写权限。
+
+``` bash
+chmod -R 775 /var/www/laravel-app/storage
+chmod -R 775 /var/www/laravel-app/bootstrap/cache
 ```
 
-设置目录、文件读写权限，所有目录设置为 755，所有文件设置为 664：
+完成以上两步后，`www-data` 进程就能正常写入日志和缓存，而项目其他目录（如 `app`, `config`, `public`）对 `www-data` 仍然是只读的。
 
-```shell
-sudo find . -type f -exec chmod 664 {} \;   
-sudo find . -type d -exec chmod 775 {} \;
+**3. 将部署用户加入 `www-data` 组**  
+方便部署用户在命令行中以 `www-data` 组的身份操作文件。加入组后需要重新登录或使用 `newgrp` 生效。
+
+``` bash
+sudo usermod -aG www-data deploy
+# 当前会话立即生效可执行
+sudo newgrp www-data
 ```
 
-缓存目录授予读写权限：
+**4. 让 CLI 和 FPM 都能写日志**
 
-```shell
-sudo chgrp -R www-data storage bootstrap/cache
-sudo chmod -R ug+rwx storage bootstrap/cache
+对 `storage/logs` 设置组写 + 默认 ACL，保证新日志文件也继承组写权限：
+
+``` bash
+# 1. deploy 加入 www-data 组
+sudo usermod -aG www-data deploy
+# 当前会话立即生效
+sudo newgrp www-data
+
+# 2. 设置默认 ACL，让以后新建的日志文件自动给 www-data 组写权限
+sudo apt install acl -y
+
+# 2.1. 确保 logs 目录组是 www-data 并设置 setgid，新文件自动继承组
+sudo chown deploy:www-data /var/www/laravel-app/storage/logs
+sudo chmod 2775 /var/www/laravel-app/storage/logs
+
+# 2.2. 现有文件组写
+sudo chmod 664 /var/www/laravel-app/storage/logs/*.log 2>/dev/null || true
+
+# 2.3. 默认 ACL 保证新文件对 www-data 组可写（双保险）
+sudo setfacl -R -d -m g:www-data:rwx /var/www/laravel-app/storage/logs
+sudo setfacl -R -m g:www-data:rwx /var/www/laravel-app/storage/logs
 ```
 
+这样：
+
+- `www-data` 能写日志；
+- `deploy` 在 `www-data` 组里，也能写日志；
+- 新生成的日志文件通过默认 ACL 自动带组写权限。
+
+验证
+
+``` bash
+sudo -u deploy php /var/www/laravel-app/artisan tinker --execute="Log::info('deploy cli test');"
+ls -l /var/www/laravel-app/storage/logs/laravel.log
+getfacl /var/www/laravel-app/storage/logs/laravel.log
+tail -n 5 /var/www/laravel-app/storage/logs/laravel.log
+```
+
+如果 `deploy` 能执行 artisan 且日志出现 `deploy cli test`，说明权限正常。
 
 ## 定时任务
 
