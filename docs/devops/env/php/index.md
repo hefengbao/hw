@@ -4,6 +4,35 @@
 
 ## 安装
 
+Ubuntu 26.04.1 LTS:
+
+检查并移除 `ondrej` 或 `sury` 相关的源文件:
+
+```bash
+grep -rn "ondrej\|sury" /etc/apt/sources.list /etc/apt/sources.list.d/
+```
+
+如果发现类似 `ondrej-ubuntu-php-*.list` 或手动添加的 `php.list` 文件，请将其删除或重命名备份：
+
+```bash
+sudo rm /etc/apt/sources.list.d/<问题源文件名>
+```
+
+为 Ubuntu 26.04 正确配置 Sury PHP 源:
+
+```bash
+curl -sSL https://packages.sury.org/php/README.txt | sudo bash -x
+
+# 刷新包列表
+sudo apt update
+```
+
+安装：
+
+``` bash
+sudo apt install php8.5-cli php8.5-common php8.5-fpm php8.5-mysql php8.5-xml php8.5-mbstring php8.5-curl php8.5-zip
+```
+
 - [Ubuntu 服务器配置 LEMP 环境](https://hefengbao.github.io/blog/20170418-ubuntu-install-lemp)
 - [Windows10 搭建 php 环境](https://hefengbao.github.io/blog/20200206-windows-10-php-env)
 - [Ubuntu 安装 PHP 的 PDO_OCI 扩展](https://hefengbao.github.io/blog/20200410-intall-php-pdo-oci-extension-on-ubuntu)

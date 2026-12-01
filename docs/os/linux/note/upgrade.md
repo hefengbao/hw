@@ -10,6 +10,11 @@ sudo apt autoremove --purge -y
 sudo apt clean
 ```
 
+Q:The following packages have been kept back
+
+```bash
+sudo apt full-upgrade -y
+```
 ## 跨版本升级
 
 这是真正意义上的“系统版本”升级。在开始前，请务必**备份所有重要数据**，并建议在操作过程中保持电源连接稳定。

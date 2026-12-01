@@ -1,6 +1,10 @@
 # 安装 php-oci8
 
-以下演示 Ubuntu server 安装 php-oci8
+以下演示 Ubuntu server 安装 php-oci8， 先查看 php 版本， 确认版本：
+
+```bash
+php -v
+```
 
 ## 1. 安装系统依赖
 
@@ -65,11 +69,11 @@ Use 'pecl install oci8-3.0.1' to install for PHP 8.0.
 Use 'pecl install oci8-2.2.0' to install for PHP 7.
 ```
 
-编译完成后，启用扩展：
+编译完成后，启用扩展（注意这里是 8.5，需自行修改）：
 
 ``` shell
-echo "extension=oci8.so" | sudo tee /etc/php/8.4/mods-available/oci8.ini
-sudo phpenmod oci8
+echo "extension=oci8.so" | sudo tee /etc/php/8.5/mods-available/oci8.ini
+sudo phpenmod -v 8.5 oci8
 ```
 
 ## 5. 关键一步：为 PHP 运行时设置 `LD_LIBRARY_PATH`
