@@ -305,7 +305,13 @@ export default defineConfig({
         {
           text: 'IDE',
           items: [
-            { text: 'Android Studio', link: '/devops/env/ide/android-studio/' },
+            {
+              text: 'Android Studio',
+              items: [
+                { text: '基本', link: '/devops/env/ide/android-studio/' },
+                { text: '镜像', link: '/devops/env/ide/android-studio/maven-mirror' },
+              ]
+            },
             { text: 'PhpStorm', link: '/devops/env/ide/phpstorm/' },
             { text: 'VS Code', link: '/devops/env/ide/vscode/' },
           ]

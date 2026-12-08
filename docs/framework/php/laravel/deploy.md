@@ -92,7 +92,7 @@ sudo apt install acl -y
 
 # 2.1. 确保 logs 目录组是 www-data 并设置 setgid，新文件自动继承组
 sudo chown deploy:www-data /var/www/laravel-app/storage/logs
-sudo chmod 2775 /var/www/laravel-app/storage/logs
+sudo chmod 775 /var/www/laravel-app/storage/logs
 
 # 2.2. 现有文件组写
 sudo chmod 664 /var/www/laravel-app/storage/logs/*.log 2>/dev/null || true
